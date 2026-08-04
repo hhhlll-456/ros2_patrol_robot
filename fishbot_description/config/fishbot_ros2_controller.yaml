@@ -1,0 +1,51 @@
+controller_manager:
+    ros__parameters:
+        update_rate: 100
+        use_sim_time: true
+
+        fishbot_joint_state_broadcaster:
+            type: joint_state_broadcaster/JointStateBroadcaster
+        # fishbot_effort_controller:
+        #     type: effort_controllers/JointGroupEffortController
+        fishbot_diff_drive_controller:
+            type: diff_drive_controller/DiffDriveController
+
+# fishbot_effort_controller:
+#     ros__parameters:
+#         joints:
+#             - left_wheel_joint
+#             - right_wheel_joint
+#         command_interfaces:
+#             - effort
+#         state_interfaces:
+#             - position
+#             - velocity
+#             - effort
+
+fishbot_diff_drive_controller:
+    ros__parameters:
+        left_wheel_names: ["left_wheel_joint"]
+        right_wheel_names: ["right_wheel_joint"]
+
+        wheel_separation: 0.20
+        wheel_radius: 0.032
+
+        # 里程计标定：仿真物理导致实际有效轮距与几何值有偏差
+        # 转弯漂移=里程计高估转角 → 增大 multiplier → 降低计算转角
+        # 逐步测试：1.15 → 若仍漂移 → 1.25 → 1.35
+        wheel_separation_multiplier: 1.15
+        left_wheel_radius_multiplier: 1.0
+        right_wheel_radius_multiplier: 1.0
+
+        publish_rate: 50.0
+        odom_frame_id: odom
+        base_frame_id: base_footprint
+        # ★ 增大 yaw 协方差：告诉 slam_toolbox "里程计转角不可靠，请相信激光匹配"
+        pose_covariance_diagonal : [0.01, 0.01, 0.0, 0.0, 0.0, 0.5]
+        twist_covariance_diagonal: [0.01, 0.0, 0.0, 0.0, 0.0, 0.5]
+
+        open_loop: false
+        enable_odom_tf: true  # 控制器始终发布 TF（EKF 是增强，不替代）
+
+        cmd_vel_timeout: 1.0
+        use_stamped_vel: false

@@ -1,0 +1,53 @@
+ekf_filter_node:
+  ros__parameters:
+    # 融合频率
+    frequency: 50.0
+
+    # 传感器超时
+    sensor_timeout: 0.1
+
+    # 是否发布 odom->base_footprint TF
+    publish_tf: true
+
+    # 坐标系：EKF 工作在 odom 坐标系，map->odom 由 slam_toolbox 负责
+    map_frame: ""
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    # 2D 模式（z, roll, pitch 固定为 0）
+    two_d_mode: true
+
+    # ★ IMU 数据：绝对角速度 + 线加速度
+    imu0: /imu
+    imu0_config: [false, false, false,   # x, y, z position (no)
+                  false, false, false,    # roll, pitch, yaw (no - IMU gives angular velocity, not orientation)
+                  false, false, false,    # x, y, z linear velocity (no)
+                  false, false, true,     # roll, pitch, yaw angular velocity (only yaw)
+                  false, false, false]    # x, y, z linear acceleration (no)
+
+    # IMU 数据是否已经消去了重力（Gazebo 仿真中 IMU 数据是原始数据，重力已消去）
+    imu0_remove_gravitational_acceleration: false
+
+    # ★ 轮式里程计：来自 diff_drive_controller
+    odom0: /odom
+    odom0_config: [true,  true,  false,  # x, y, z position
+                   false, false, true,   # roll, pitch, yaw
+                   true,  true,  false,  # x, y, z linear velocity
+                   false, false, true,   # roll, pitch, yaw angular velocity
+                   false, false, false]  # x, y, z linear acceleration
+
+    # 协方差矩阵初始值
+    initial_state: [0.0, 0.0, 0.0]
+
+    # ★ 进程噪声协方差（越小越信任运动模型）
+    process_noise_covariance: [0.05, 0.0,  0.0,  0.0,  0.0,  0.0,
+                               0.0,  0.05, 0.0,  0.0,  0.0,  0.0,
+                               0.0,  0.0,  0.06, 0.0,  0.0,  0.0,
+                               0.0,  0.0,  0.0,  0.03, 0.0,  0.0,
+                               0.0,  0.0,  0.0,  0.0,  0.03, 0.0,
+                               0.0,  0.0,  0.0,  0.0,  0.0,  0.06]
+
+    # IMU0 噪声（角速度 z 通道设置较低，表示信任 IMU 的转向测量）
+    imu0_pose_rejection_threshold: 0.8
+    imu0_twist_rejection_threshold: 0.8

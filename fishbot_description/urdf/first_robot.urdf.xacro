@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="first_robot">
+
+    <!-- 1. 修正 maceo 为 macro -->
+    <xacro:macro name="base_link_macro" params="length radius">
+        <link name="base_link">
+            <!-- 部件外观描述 -->
+            <visual>
+                <!-- 沿自己几何中心的偏移与旋转量 -->
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <!-- 几何形状 -->
+                <geometry>
+                    <!-- 圆柱体，半径为0.10m,高度为0.12m -->
+                    <cylinder length="${length}" radius="${radius}"/>
+                </geometry>
+                <material name="white">
+                    <color rgba="1.0 1.0 1.0 0.5"/>
+                </material>
+            </visual>
+        </link>
+    </xacro:macro>
+
+    <xacro:macro name="imu_link_macro" params="imu_name xyz">
+        <!-- IMU 传感器部分 -->
+        <link name="${imu_name}_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <box size="0.02 0.02 0.02"/>
+                </geometry>
+                <material name="black">
+                    <color rgba="0.0 0.0 0.0 0.5"/>
+                </material>
+            </visual>
+        </link>
+
+        <!-- 关节：将 IMU 固定在 base_link 上 -->
+        <joint name="${imu_name}_joint" type="fixed">
+            <parent link="base_link"/>
+            <child link="${imu_name}_link"/>
+            <origin xyz="${xyz}"/>
+        </joint>
+    </xacro:macro>
+
+    <!-- 2. 修正宏调用名称以及补全 xyz 的引号 -->
+    <xacro:base_link_macro length="0.12" radius="0.1" />
+    <xacro:imu_link_macro imu_name="imu_up" xyz="0 0 0.02" />
+    <xacro:imu_link_macro imu_name="imu_down" xyz="0 0 -0.02" />
+
+</robot>

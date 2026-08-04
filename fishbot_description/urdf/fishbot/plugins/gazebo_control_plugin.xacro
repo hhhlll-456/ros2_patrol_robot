@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:macro name="gazebo_control_plugin">
+        <gazebo>
+            <!-- 新版 Gazebo Harmonic 两轮差速驱动插件 -->
+            <plugin
+                filename="gz-sim-diff-drive-system"
+                name="gz::sim::systems::DiffDrive">
+                
+                <!-- 轮子关节配置 -->
+                <left_joint>left_wheel_joint</left_joint>
+                <right_joint>right_wheel_joint</right_joint>
+                
+                <!-- 轮间距与轮半径 (新版使用 wheel_radius 替代 wheel_diameter) -->
+                <wheel_separation>0.2</wheel_separation>
+                <wheel_radius>0.032</wheel_radius> <!-- 0.064 直径 / 2 = 0.032 半径 -->
+                
+                <!-- 扭矩与加速度限制 -->
+                <max_linear_acceleration>1.0</max_linear_acceleration>
+                <max_angular_acceleration>2.0</max_angular_acceleration>
+                <max_wheel_torque>20</max_wheel_torque>
+                
+                <!-- Gazebo 内部通信话题设置 -->
+                <topic>/cmd_vel</topic>
+                <odom_topic>/odom</odom_topic>
+                
+                <!-- 坐标系与 TF 广播配置 -->
+                <frame_id>odom</frame_id>
+                <child_frame_id>base_footprint</child_frame_id>
+                <odom_publisher_frequency>30</odom_publisher_frequency>
+                <tf_topic>/tf</tf_topic>
+            </plugin>
+
+            <plugin
+                filename="gz-sim-joint-state-publisher-system"
+                name="gz::sim::systems::JointStatePublisher">
+                <topic>/joint_states</topic>
+                <joint_name>left_wheel_joint</joint_name>
+                <joint_name>right_wheel_joint</joint_name>
+            </plugin>
+
+        </gazebo>
+    </xacro:macro>
+</robot>

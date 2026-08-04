@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- 1. 长方体惯性矩阵宏 (Box) -->
+  <!-- 参数: m (质量), d (长度/X方向), w (宽度/Y方向), h (高度/Z方向) -->
+  <xacro:macro name="box_inertia" params="m d w h">
+    <inertial>
+      <mass value="${m}" />
+      <inertia ixx="${(1/12) * m * (w*w + h*h)}" ixy="0.0" ixz="0.0"
+               iyy="${(1/12) * m * (d*d + h*h)}" iyz="0.0"
+               izz="${(1/12) * m * (d*d + w*w)}" />
+    </inertial>
+  </xacro:macro>
+
+  <!-- 2. 圆柱体惯性矩阵宏 (Cylinder) -->
+  <!-- 参数: m (质量), r (半径), h (高度) -->
+  <!-- 注意：假设圆柱体的中心轴线沿 Z 轴 -->
+  <xacro:macro name="cylinder_inertia" params="m r h">
+    <inertial>
+      <mass value="${m}" />
+      <inertia ixx="${(1/12) * m * (3*r*r + h*h)}" ixy="0.0" ixz="0.0"
+               iyy="${(1/12) * m * (3*r*r + h*h)}" iyz="0.0"
+               izz="${(1/2) * m * r*r}" />
+    </inertial>
+  </xacro:macro>
+
+  <!-- 3. 球体惯性矩阵宏 (Sphere) -->
+  <!-- 参数: m (质量), r (半径) -->
+  <xacro:macro name="sphere_inertia" params="m r">
+    <inertial>
+      <mass value="${m}" />
+      <inertia ixx="${(2/5) * m * r*r}" ixy="0.0" ixz="0.0"
+               iyy="${(2/5) * m * r*r}" iyz="0.0"
+               izz="${(2/5) * m * r*r}" />
+    </inertial>
+  </xacro:macro>
+
+</robot>

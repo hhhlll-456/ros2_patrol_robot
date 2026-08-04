@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:include filename="$(find fishbot_description)/urdf/fishbot/common_inertia.xacro"/>
+    <xacro:macro name="caster_xacro" params="caster_name xyz">
+        <gazebo reference="caster_link">
+            <material>Gazebo/bule</material>
+        </gazebo>
+
+        <!-- 万向轮部分 -->
+        <link name="${caster_name}_caster_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <sphere radius="0.016"/>
+                </geometry>
+                <material name="yellow">
+                    <color rgba="1.0 1.0 0.0 0.8"/>
+                </material>
+            </visual>
+
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <sphere radius="0.016"/>
+                </geometry>
+                <material name="yellow">
+                    <color rgba="1.0 1.0 0.0 0.8"/>
+                </material>
+            </collision>
+            <xacro:sphere_inertia m="0.2" r="0.016"/>
+        </link>
+
+        <!-- 关节：将 万向轮 固定在 base_link 上 -->
+        <joint name="${caster_name}_caster_joint" type="fixed">
+            <parent link="base_link"/>
+            <child link="${caster_name}_caster_link"/>
+            <origin xyz="${xyz}"/>
+            <axis xyz="0 0 0" />
+        </joint>
+
+        
+        <gazebo reference="${caster_name}_caster_link">
+            <surface>
+                <!-- 万向轮：零摩擦，只提供支撑力（防止翻倒），不干涉转向 -->
+                <friction>
+                    <ode>
+                        <mu>0.0</mu>
+                        <mu2>0.0</mu2>
+                    </ode>
+                </friction>
+                <contact>
+                    <ode>
+                        <kp>100000.0</kp>
+                        <kd>10.0</kd>
+                        <min_depth>0.001</min_depth>
+                    </ode>
+                </contact>
+            </surface>
+        </gazebo>
+
+
+    </xacro:macro>
+
+</robot>
